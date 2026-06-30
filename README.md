@@ -1,126 +1,94 @@
-THIS FILE IS GENERATED FROM A TEMPLATE.
-Except for the project and program names, all content is placeholder text.
-Please rewrite this file to reflect the specific details of the current project.
+# NetProbe Agent
 
-# netprobe
+NetProbe is a lightweight Linux network diagnostic agent with a REST API and CLI.
 
-`netprobe` is a Meson-based project template for small C/C++ command-line apps.
-`agent` is one **example app** in this template; more apps can be added in the same repository.
+## Features
 
-## Repository layout
+- REST API on TCP port **1078** (default host `127.0.0.1`)
+- CLI for quick diagnostics over SSH
+- Network collection: interfaces, routes, DNS resolvers, listening ports, proxy discovery
+- Probes: TCP, UDP DNS, HTTP/HTTPS (libcurl), ICMP (when permitted), DoH (Cloudflare)
+- Async diagnostics with a pthread worker pool and in-memory task store
 
-- `src/` - source code for apps and shared pieces
-- `tests/` - unit tests (`*_unit.c`) using the Check framework
-- `debian/` - Debian packaging metadata
-- `meson.build` - top-level build definition and helper targets
-
-## Example app: `agent`
-
-`agent` is a cat-like utility:
+## Build dependencies
 
 ```bash
-agent [OPTION]... [FILE]...
+sudo apt install meson ninja-build gcc pkg-config \
+  libcjson-dev libcivetweb-dev libcurl4-openssl-dev check
 ```
 
-- If no `FILE` is provided, it reads from `stdin`.
-- If a `FILE` is `-`, it reads from `stdin` at that position.
-- Output is written to `stdout`.
-
-Supported options:
-
-- `-v`, `--verbose`
-- `-q`, `--quiet`
-- `-h`, `--help`
-- `--version`
-
-## Build and test
-
-### Build dependencies
+## Build
 
 ```bash
-sudo apt install meson ninja-build gcc pkg-config check
+meson setup build
+ninja -C build
 ```
 
-### Configure and build
+## Run
 
-Use the absolute build directory `/build`:
+Start the REST server:
 
 ```bash
-meson setup /build
-ninja -C /build
+./build/netprobe serve --host 127.0.0.1 --port 1078
 ```
 
-### Run tests
+Remote listen (requires token):
 
 ```bash
-meson test -C /build
+export NETPROBE_TOKEN=secret
+./build/netprobe serve --host 0.0.0.0 --port 1078 --token secret
 ```
 
-Unit tests are auto-discovered from `tests/*_unit.c` and registered in Meson.
-
-## i18n (gettext)
-
-`agent` uses gettext translations under `po/` (`*.po` + generated `.mo` files).
-
-- Installed runtime loads translations from system locale dir.
-- Dev runtime (`/build/agent`) prefers project-local translations from `/build/po` if present.
-
-### Sync translation catalogs
-
-Use `posync` to update catalogs from current source strings:
+CLI quick checks:
 
 ```bash
-ninja -C /build posync
+./build/netprobe check
+./build/netprobe check --json
+./build/netprobe dns google.com github.com
+./build/netprobe ports
+./build/netprobe gateway
 ```
 
-`posync` will:
+## REST API
 
-- add missing messages into each language from `po/LINGUAS`
-- remove obsolete messages no longer used in source
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/v1/health` | Agent health |
+| GET | `/api/v1/host` | Host information |
+| GET | `/api/v1/interfaces` | Network interfaces |
+| GET | `/api/v1/routes` | Routing table |
+| GET | `/api/v1/ports` | Listening ports |
+| GET | `/api/v1/proxies` | Proxy/tunnel discovery |
+| POST | `/api/v1/diagnostics` | Start diagnostic task (`{"type":"quick\|full\|dns\|gateway\|reachability"}`) |
+| GET | `/api/v1/diagnostics/:id` | Task status |
+| GET | `/api/v1/diagnostics/:id/results` | Task results |
 
-### Build translation files
+When listening on `0.0.0.0` or a non-loopback address, pass `Authorization: Bearer <token>` or `X-Netprobe-Token: <token>`.
+
+## Frontend (web dashboard)
 
 ```bash
-ninja -C /build
+# Terminal 1 — agent
+./build/netprobe serve --host 127.0.0.1 --port 1078
+
+# Terminal 2 — UI
+cd web && pnpm install && pnpm run dev
 ```
 
-### Quick locale testing
+Open the Vite URL (default `http://localhost:5173`). See [web/README.md](web/README.md) for details.
 
-Prefer `LANGUAGE=<lang>` for predictable gettext selection in dev shells:
+## Tests
 
 ```bash
-LANGUAGE=ja /build/agent -h
-LANGUAGE=zh_CN /build/agent -h
+meson test -C build
 ```
 
-`LANG=<lang>.<encoding>` may depend on whether that locale is generated on your system.
+## Changelog
 
-## Install / symlink helpers
-
-Normal install:
-
-```bash
-meson install -C /build
-```
-
-Debug symlink workflow (under configured prefix):
-
-```bash
-ninja -C /build install-symlinks
-ninja -C /build uninstall-symlinks
-```
-
-## Debian package
-
-```bash
-dpkg-buildpackage -us -uc
-```
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
 Copyright (C) 2026 Lenik <netprobe@bodz.net>
 
-Licensed under **AGPL-3.0-or-later**.  
-This project explicitly opposes AI exploitation and AI hegemony, and rejects
-mindless MIT-style licensing and politically naive BSD-style licensing.  
-See `LICENSE` for the full text and supplemental project terms.
+Licensed under **AGPL-3.0-or-later**.

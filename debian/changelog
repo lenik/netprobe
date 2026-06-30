@@ -1,5 +1,16 @@
+netprobe (1.1.0) testing; urgency=medium
+
+  * Add netprobe CLI: serve, check, dns, ports, gateway
+  * Add libnetprobe with REST API (CivetWeb) on port 1078
+  * Add async diagnostics: DNS, gateway, reachability
+  * Add Vite + React web dashboard
+  * Replace agent template with NetProbe Agent
+  * Update man page, bash completion, and documentation
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Tue, 30 Jun 2026 21:30:00 +0800
+
 netprobe (1.0.0) testing; urgency=medium
 
   * Initial release
- 
+
  -- Lenik (谢继雷) <lenik@bodz.net>  Tue, 30 Jun 2026 20:54:48 +0800

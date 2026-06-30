@@ -1,120 +1,100 @@
-本文件由模板生成。
-除项目名称和程序名称外，其余内容均为占位符。
-请根据当前项目的具体情况重写此文档。
+# NetProbe Agent
 
-# netprobe
+NetProbe 是一个面向 Linux 的轻量级网络诊断代理，提供 REST API、CLI 与 Web 仪表盘。
 
-`netprobe` 是一个基于 Meson 的小型 C/C++ 命令行应用项目模板。  
-`agent` 是此模板中的一个**示例应用**；同一仓库中可以继续添加更多应用。
+## 功能
+
+- REST API，默认监听 `127.0.0.1:1078`
+- CLI，适合通过 SSH 做快速诊断
+- 网络信息采集：接口、路由、DNS 解析器、监听端口、代理/隧道发现
+- 探测能力：TCP、UDP DNS、HTTP/HTTPS（libcurl）、ICMP（需权限）、DoH（Cloudflare）
+- 基于 pthread 的异步诊断任务与内存任务存储
+- Web 仪表盘（Vite + React + TypeScript）
+
+## 构建依赖
+
+```bash
+sudo apt install meson ninja-build gcc pkg-config \
+  libcjson-dev libcivetweb-dev libcurl4-openssl-dev check
+```
+
+## 构建
+
+```bash
+meson setup build
+ninja -C build
+```
+
+## 运行
+
+启动 REST 服务：
+
+```bash
+./build/netprobe serve --host 127.0.0.1 --port 1078
+```
+
+远程监听（需要令牌）：
+
+```bash
+export NETPROBE_TOKEN=secret
+./build/netprobe serve --host 0.0.0.0 --port 1078 --token secret
+```
+
+CLI 快速检查：
+
+```bash
+./build/netprobe check
+./build/netprobe check --json
+./build/netprobe dns google.com github.com
+./build/netprobe ports
+./build/netprobe gateway
+```
+
+## REST API
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/v1/health` | 代理健康状态 |
+| GET | `/api/v1/host` | 主机信息 |
+| GET | `/api/v1/interfaces` | 网络接口 |
+| GET | `/api/v1/routes` | 路由表 |
+| GET | `/api/v1/ports` | 监听端口 |
+| GET | `/api/v1/proxies` | 代理/隧道发现 |
+| POST | `/api/v1/diagnostics` | 启动诊断任务（`{"type":"quick\|full\|dns\|gateway\|reachability"}`） |
+| GET | `/api/v1/diagnostics/:id` | 任务状态 |
+| GET | `/api/v1/diagnostics/:id/results` | 任务结果 |
+
+在 `0.0.0.0` 或非回环地址上监听时，请使用 `Authorization: Bearer <token>` 或 `X-Netprobe-Token: <token>`。
+
+## Web 仪表盘
+
+```bash
+# 终端 1 — 后端
+./build/netprobe serve --host 127.0.0.1 --port 1078
+
+# 终端 2 — 前端
+cd web && pnpm install && pnpm run dev
+```
+
+浏览器打开 Vite 地址（默认 `http://localhost:5173`）。详见 [web/README.md](web/README.md)。
+
+## 测试
+
+```bash
+meson test -C build
+```
+
+## 变更记录
+
+见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 仓库结构
 
-- `src/` - 应用与共享模块源码
-- `tests/` - 使用 Check 框架的单元测试（`*_unit.c`）
-- `debian/` - Debian 打包元数据
-- `meson.build` - 顶层构建定义与辅助目标
-
-## 示例应用：`agent`
-
-`agent` 是一个类似 `cat` 的工具：
-
-```bash
-agent [OPTION]... [FILE]...
-```
-
-- 如果未提供 `FILE`，则从 `stdin` 读取。
-- 如果某个 `FILE` 为 `-`，则在该位置从 `stdin` 读取。
-- 输出写入 `stdout`。
-
-支持的选项：
-
-- `-v`, `--verbose`
-- `-q`, `--quiet`
-- `-h`, `--help`
-- `--version`
-
-## 构建与测试
-
-### 构建依赖
-
-```bash
-sudo apt install meson ninja-build gcc pkg-config check
-```
-
-### 配置并构建
-
-使用绝对构建目录 `/build`：
-
-```bash
-meson setup /build
-ninja -C /build
-```
-
-### 运行测试
-
-```bash
-meson test -C /build
-```
-
-Meson 会自动发现 `tests/*_unit.c` 中的单元测试并完成注册。
-
-## i18n（gettext）
-
-`agent` 使用 `po/` 下的 gettext 翻译文件（`*.po` 与生成的 `.mo` 文件）。
-
-- 安装后运行时从系统 locale 目录加载翻译。
-- 开发态运行（`/build/agent`）若存在 `/build/po`，会优先使用项目内翻译资源。
-
-### 同步翻译词条
-
-使用 `posync` 从当前源码字符串同步词条：
-
-```bash
-ninja -C /build posync
-```
-
-`posync` 会：
-
-- 为 `po/LINGUAS` 中每种语言补齐缺失消息
-- 移除源码中已不再使用的废弃消息
-
-### 构建翻译文件
-
-```bash
-ninja -C /build
-```
-
-### 快速测试语言
-
-建议优先使用 `LANGUAGE=<lang>`，在开发环境中选择更稳定：
-
-```bash
-LANGUAGE=ja /build/agent -h
-LANGUAGE=zh_CN /build/agent -h
-```
-
-`LANG=<lang>.<encoding>` 是否生效取决于系统是否已生成对应 locale。
-
-## 安装 / 符号链接辅助命令
-
-常规安装：
-
-```bash
-meson install -C /build
-```
-
-调试符号链接工作流（在已配置的安装前缀下）：
-
-```bash
-ninja -C /build install-symlinks
-ninja -C /build uninstall-symlinks
-```
-
-## Debian 打包
-
-```bash
-dpkg-buildpackage -us -uc
-```
+- `src/` — C 后端与 `libnetprobe` 库
+- `web/` — React 前端
+- `tests/` — Check 单元测试
+- `debian/` — Debian 打包
+- `meson.build` — 构建定义
 
 ## 许可证
 

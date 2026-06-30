@@ -2,7 +2,8 @@ Source: netprobe
 Section: utils
 Priority: optional
 Maintainer: Lenik <netprobe@bodz.net>
-Build-Depends: debhelper-compat (= 13), meson, ninja-build, pkgconf, check, libbas-c-dev
+Build-Depends: debhelper-compat (= 13), meson, ninja-build, pkgconf, check,
+ libcjson-dev, libcivetweb-dev, libcurl4-openssl-dev
 Standards-Version: 4.6.0
 Homepage: https://github.com/lenik/netprobe
 Rules-Requires-Root: no
@@ -12,7 +13,8 @@ Architecture: any
 Depends: 
     ${shlibs:Depends}, 
     ${misc:Depends}
-Description: Meson-based CLI project template with example app
- netprobe is a template repository for small C/C++ command-line utilities.
- It currently ships the agent example application and Debian packaging
- metadata, and includes Check-based unit-test integration.
+Description: Lightweight Linux network diagnostic agent
+ NetProbe provides a REST API and CLI for network diagnostics on Linux.
+ It collects interface, routing, DNS, port, and proxy information, runs
+ probes (TCP, DNS, HTTP/S, ICMP, DoH), and supports async diagnostic tasks.
+ A Vite + React web dashboard is included.
