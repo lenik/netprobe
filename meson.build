@@ -53,6 +53,7 @@ config_h.set_quoted('DATADIR', datadir)
 config_h.set_quoted('MANDIR', mandir)
 config_h.set_quoted('PKGDATADIR', pkgdatadir)
 config_h.set_quoted('LOCALEDIR', localedir)
+config_h.set_quoted('TEXT_DOMAIN', 'netprobe')
 
 configure_file(
     output: 'config.h',
@@ -66,6 +67,7 @@ if not cjson_dep.found()
     cjson_dep = c.find_library('cjson', required: true)
 endif
 civetweb_dep = c.find_library('civetweb', required: true)
+intl_dep = dependency('intl', required: false)
 
 lib_objects = []
 
@@ -109,7 +111,6 @@ if fs.exists(assets_dir) and fs.exists(assets_src)
 endif
 
 c_pch = 'src/c_pch.h'
-c_args = ['-DTEXT_DOMAIN=netprobe']
 
 lib_inc = [
     include_directories('src'),
@@ -120,11 +121,13 @@ lib_deps = [
     curl_dep,
     cjson_dep,
     civetweb_dep,
+    intl_dep,
 ]
 
 subdir('po')
 
 lib_sources = [
+    'src/i18n.c',
     'src/status.c',
     'src/util.c',
     'src/json_util.c',
@@ -147,7 +150,6 @@ lib_netprobe = shared_library(
     'netprobe',
     lib_sources,
     lib_objects,
-    c_args: c_args,
     c_pch: c_pch,
     include_directories: lib_inc,
     dependencies: lib_deps,
@@ -161,7 +163,6 @@ lib_netprobe_static = static_library(
     'netprobe',
     lib_sources,
     lib_objects,
-    c_args: c_args,
     c_pch: c_pch,
     include_directories: lib_inc,
     dependencies: lib_deps,
@@ -237,7 +238,6 @@ foreach source : app_sources
     executable(
         name,
         source,
-        c_args: c_args,
         c_pch: c_pch,
         include_directories: lib_inc,
         dependencies: lib_deps,

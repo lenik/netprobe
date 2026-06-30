@@ -7,6 +7,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "config.h"
+#include "i18n.h"
 #include "lib.h"
 
 #include <cjson/cJSON.h>
@@ -17,19 +18,19 @@
 #include <string.h>
 
 static void usage(FILE *out) {
-    fprintf(out,
-            "Usage: netprobe <command> [options]\n"
-            "\n"
-            "Commands:\n"
-            "  serve [--host HOST] [--port PORT] [--token TOKEN]\n"
-            "  check [--json]\n"
-            "  dns <domain>...\n"
-            "  ports\n"
-            "  gateway\n"
-            "\n"
-            "Options:\n"
-            "  -h, --help       Show help\n"
-            "      --version    Show version\n");
+    fprintf(out, "%s",
+            _("Usage: netprobe <command> [options]\n"
+              "\n"
+              "Commands:\n"
+              "  serve [--host HOST] [--port PORT] [--token TOKEN]\n"
+              "  check [--json]\n"
+              "  dns <domain>...\n"
+              "  ports\n"
+              "  gateway\n"
+              "\n"
+              "Options:\n"
+              "  -h, --help       Show help\n"
+              "      --version    Show version\n"));
 }
 
 static int cmd_serve(int argc, char **argv) {
@@ -111,10 +112,12 @@ static int cmd_check(int argc, char **argv) {
     } else {
         cJSON *host = cJSON_GetObjectItem(result, "host");
         cJSON *hn = host ? cJSON_GetObjectItem(host, "hostname") : NULL;
-        printf("Host: %s\n", cJSON_IsString(hn) ? hn->valuestring : "?");
-        printf("Default interface: %s\n", np_default_interface(ifaces) ?: "none");
-        printf("Default gateway: %s\n", np_default_gateway(routes) ?: "none");
-        printf("Status: ok\n");
+        printf(_("Host: %s\n"), cJSON_IsString(hn) ? hn->valuestring : "?");
+        printf(_("Default interface: %s\n"),
+               np_default_interface(ifaces) ?: _("none"));
+        printf(_("Default gateway: %s\n"),
+               np_default_gateway(routes) ?: _("none"));
+        printf("%s", _("Status: ok\n"));
     }
     cJSON_Delete(result);
     return 0;
@@ -122,7 +125,7 @@ static int cmd_check(int argc, char **argv) {
 
 static int cmd_dns(int argc, char **argv) {
     if (optind >= argc) {
-        fprintf(stderr, "netprobe dns: missing domain(s)\n");
+        fprintf(stderr, "%s", _("netprobe dns: missing domain(s)\n"));
         return 1;
     }
 
@@ -164,6 +167,7 @@ static int cmd_gateway(int argc, char **argv) {
 }
 
 int main(int argc, char **argv) {
+    np_init_i18n();
     curl_global_init(CURL_GLOBAL_DEFAULT);
 
     if (argc < 2) {
@@ -178,7 +182,7 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (strcmp(argv[1], "--version") == 0) {
-        printf("netprobe %s\n", PROJECT_VERSION);
+        printf(_("netprobe %s\n"), PROJECT_VERSION);
         curl_global_cleanup();
         return 0;
     }
@@ -196,7 +200,7 @@ int main(int argc, char **argv) {
     } else if (strcmp(argv[1], "gateway") == 0) {
         rc = cmd_gateway(argc - 1, argv + 1);
     } else {
-        fprintf(stderr, "netprobe: unknown command '%s'\n", argv[1]);
+        fprintf(stderr, _("netprobe: unknown command '%s'\n"), argv[1]);
         usage(stderr);
         rc = 1;
     }

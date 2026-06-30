@@ -9,6 +9,7 @@
 
 #include "server.h"
 
+#include "i18n.h"
 #include "host.h"
 #include "interfaces.h"
 #include "ports.h"
@@ -227,14 +228,14 @@ int np_server_run(const char *host, int port, const char *token) {
     if (!mg) {
         mg_exit_library();
         np_tasks_shutdown();
-        fprintf(stderr, "netprobe: failed to start HTTP server on %s:%d\n", host, port);
+        fprintf(stderr, _("netprobe: failed to start HTTP server on %s:%d\n"), host, port);
         return 1;
     }
 
     mg_set_request_handler(mg, "/api/v1/*", handle_api, &ctx);
 
-    fprintf(stderr, "netprobe: listening on %s:%d%s\n", host, port,
-            ctx.require_auth ? " (token required)" : "");
+    fprintf(stderr, _("netprobe: listening on %s:%d%s\n"), host, port,
+            ctx.require_auth ? _(" (token required)") : "");
 
     for (;;) {
         sleep(3600);

@@ -55,7 +55,6 @@ foreach test_src : test_sources
         name,
         test_src,
         impl_deps,
-        c_args: c_args,
         c_pch: c_pch,
         include_directories: [sibling_dir, lib_inc],
         link_with: lib_netprobe_static,

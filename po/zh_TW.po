@@ -1,74 +1,91 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: agent\n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-24 22:31+0800\n"
+"Project-Id-Version: netprobe\n"
+"Report-Msgid-Bugs-To: netprobe@bodz.net\n"
+"POT-Creation-Date: 2026-06-30 21:36+0800\n"
+"PO-Revision-Date: 2026-06-30 21:36+0800\n"
+"Last-Translator: Lenik <netprobe@bodz.net>\n"
+"Language-Team: Chinese (Traditional)\n"
 "Language: zh_TW\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/agent.c:32
+#: src/netprobe.c:22
 msgid ""
-"Usage: agent [OPTION]... [FILE]...\n"
-"Concatenate FILE(s) to standard output. With no FILE, or when FILE is -,\n"
-"read standard input.\n"
+"Usage: netprobe <command> [options]\n"
+"\n"
+"Commands:\n"
+"  serve [--host HOST] [--port PORT] [--token TOKEN]\n"
+"  check [--json]\n"
+"  dns <domain>...\n"
+"  ports\n"
+"  gateway\n"
+"\n"
+"Options:\n"
+"  -h, --help       Show help\n"
+"      --version    Show version\n"
 msgstr ""
-"用法：agent [選項]... [檔案]...\n"
-"將檔案內容串接後輸出到標準輸出。若未提供檔案，或檔案為 -，\n"
-"則從標準輸入讀取。\n"
+"用法：netprobe <命令> [選項]\n"
+"\n"
+"命令：\n"
+"  serve [--host 主機] [--port 連接埠] [--token 權杖]\n"
+"  check [--json]\n"
+"  dns <網域>...\n"
+"  ports\n"
+"  gateway\n"
+"\n"
+"選項：\n"
+"  -h, --help       顯示說明\n"
+"      --version    顯示版本\n"
 
-#: src/agent.c:38
-msgid "repeat for more verbose loggings\n"
-msgstr "重複使用以顯示更多詳細日誌\n"
-
-#: src/agent.c:40
-msgid "show less logging messages\n"
-msgstr "顯示較少的日誌訊息\n"
-
-#: src/agent.c:42
-msgid "display this help and exit\n"
-msgstr "顯示此說明並結束\n"
-
-#: src/agent.c:44
-msgid "output version information and exit\n"
-msgstr "輸出版本資訊並結束\n"
-
-#: src/agent.c:46
+#: src/netprobe.c:115
 #, c-format
-msgid "Report bugs to: <%s>\n"
-msgstr "回報問題到：<%s>\n"
+msgid "Host: %s\n"
+msgstr "主機：%s\n"
 
-#: src/agent.c:54
+#: src/netprobe.c:116
 #, c-format
-msgid "hello, world!\n"
-msgstr "你好，世界！\n"
+msgid "Default interface: %s\n"
+msgstr "預設介面：%s\n"
 
-#: src/agent.c:81
+#: src/netprobe.c:117 src/netprobe.c:119
+msgid "none"
+msgstr "無"
+
+#: src/netprobe.c:118
 #, c-format
-msgid "Copyright (C) %d %s\n"
-msgstr "版權所有 (C) %d %s\n"
+msgid "Default gateway: %s\n"
+msgstr "預設閘道：%s\n"
 
-#: src/agent.c:82
-msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
-msgstr "授權 AGPL-3.0-or-later：<https://www.gnu.org/licenses/agpl-3.0.html>\n"
+#: src/netprobe.c:120
+msgid "Status: ok\n"
+msgstr "狀態：正常\n"
 
-#: src/agent.c:84
-msgid "This is free software: you are free to change and redistribute it.\n"
-msgstr "這是自由軟體：你可以自由修改並再散布。\n"
+#: src/netprobe.c:128
+msgid "netprobe dns: missing domain(s)\n"
+msgstr "netprobe dns：缺少網域\n"
 
-#: src/agent.c:86
-msgid "This project opposes AI exploitation and AI hegemony.\n"
-msgstr "本專案反對 AI 剝削與 AI 霸權。\n"
-
-#: src/agent.c:87
-msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
-msgstr "本專案反對無腦 MIT 式授權與政治愚蠢 BSD 式授權。\n"
-
-#: src/agent.c:90
-msgid "There is NO WARRANTY, to the extent permitted by law.\n"
-msgstr "在法律允許範圍內，不提供任何保證。\n"
-
-#: src/lib.c:49
+#: src/netprobe.c:185
 #, c-format
-msgid "%s: write error\n"
-msgstr "%s: 寫入錯誤\n"
+msgid "netprobe %s\n"
+msgstr "netprobe %s\n"
+
+#: src/netprobe.c:203
+#, c-format
+msgid "netprobe: unknown command '%s'\n"
+msgstr "netprobe：未知命令 '%s'\n"
+
+#: src/server.c:231
+#, c-format
+msgid "netprobe: failed to start HTTP server on %s:%d\n"
+msgstr "netprobe：無法在 %s:%d 啟動 HTTP 伺服器\n"
+
+#: src/server.c:237
+#, c-format
+msgid "netprobe: listening on %s:%d%s\n"
+msgstr "netprobe：正在監聽 %s:%d%s\n"
+
+#: src/server.c:238
+msgid " (token required)"
+msgstr "（需要權杖）"
