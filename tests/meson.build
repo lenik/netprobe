@@ -4,7 +4,7 @@ c_pch = '../' + c_pch
 lib_inc = include_directories('../src', '..')
 
 test_sources = [
-    'agent_test.c',
+    'netprobe_test.c',
 ]
 
 foreach test_src : test_sources

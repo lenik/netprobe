@@ -59,11 +59,13 @@ configure_file(
     configuration: config_h,
 )
 
-bas_c_dep = dependency('bas-c', required: true)
-# bas_cpp_dep = dependency('bas-cpp', required: true)
-
-# bas_c_static_dep = dependency('bas-c-static', required: true)
-# bas_cpp_static_dep = dependency('bas-cpp-static', required: true)
+thread_dep = dependency('threads')
+curl_dep = dependency('libcurl')
+cjson_dep = dependency('libcjson', required: false)
+if not cjson_dep.found()
+    cjson_dep = c.find_library('cjson', required: true)
+endif
+civetweb_dep = c.find_library('civetweb', required: true)
 
 lib_objects = []
 
@@ -106,25 +108,36 @@ if fs.exists(assets_dir) and fs.exists(assets_src)
     lib_objects += [assets_o]
 endif
 
-# Disable all warnings (wx 3.0 and deps are noisy)
-nowarn = cpp.get_supported_arguments(['-w', '/w'])
-bas_args = ['-DLOGGER_NAME=netprobe', '-DASSETS_NAME=netprobe']
-
 c_pch = 'src/c_pch.h'
-c_args = [nowarn, bas_args, '-DTEXT_DOMAIN=netprobe']
+c_args = ['-DTEXT_DOMAIN=netprobe']
 
 lib_inc = [
     include_directories('src'),
 ]
 
 lib_deps = [
-    bas_c_dep,
+    thread_dep,
+    curl_dep,
+    cjson_dep,
+    civetweb_dep,
 ]
 
 subdir('po')
 
 lib_sources = [
-    'src/lib.c',
+    'src/status.c',
+    'src/util.c',
+    'src/json_util.c',
+    'src/host.c',
+    'src/interfaces.c',
+    'src/ports.c',
+    'src/proxies.c',
+    'src/probes.c',
+    'src/dns_diag.c',
+    'src/reachability.c',
+    'src/gateway_diag.c',
+    'src/tasks.c',
+    'src/server.c',
 ]
 
 lib_version = meson.project_version().split('-')[0]
@@ -171,19 +184,19 @@ pkgconfig = import('pkgconfig')
 pkgconfig.generate(
     lib_netprobe,
     name: 'netprobe',
-    description: 'Zephyr shared library',
+    description: 'NetProbe diagnostic library',
     version: meson.project_version(),
     subdirs: 'netprobe',
-    requires: ['bas-c'],
+    requires: ['libcurl', 'libcjson'],
 )
 
 pkgconfig.generate(
     lib_netprobe_static,
     name: 'netprobe-static',
-    description: 'Zephyr static library',
+    description: 'NetProbe diagnostic library (static)',
     version: meson.project_version(),
     subdirs: 'netprobe',
-    requires: ['bas-c'],
+    requires: ['libcurl', 'libcjson'],
 )
 
 # ---- Headers for mesonfmt package (includedir/meson) ----
@@ -214,7 +227,7 @@ install_subdir(
 )
 
 app_sources = [
-    'src/agent.c',
+    'src/netprobe.c',
 ]
 
 foreach source : app_sources
@@ -235,7 +248,7 @@ foreach source : app_sources
 endforeach
 
 bash_files = [
-    'agent.bash',
+    'netprobe.bash',
 ]
 
 foreach file : bash_files
@@ -252,6 +265,7 @@ install_data(
         'LICENSE',
         'README.md',
         'README-zh.md',
+        'CHANGELOG.md',
     ],
     install_dir: pkgdocdir,
 )
@@ -263,8 +277,8 @@ config_man.set('PROJECT_EMAIL', project_email)
 config_man.set('PROJECT_YEAR', project_year)
 
 configure_file(
-    input: 'agent.1.in',
-    output: 'agent.1',
+    input: 'netprobe.1.in',
+    output: 'netprobe.1',
     configuration: config_man,
     install: true,
     install_dir: mandir / 'man1',
@@ -300,9 +314,9 @@ run_target(
 
             mkdir -p "$bindir" "$datadir/bash-completion/completions" "$localedir" "$mandir/man1"
 
-            sudo ln -sfn "@BUILD_ROOT@/agent" "$bindir/agent"
-            sudo ln -sfn "@BUILD_ROOT@/agent.1" "$mandir/man1/agent.1"
-            sudo ln -sfn "@SOURCE_ROOT@/agent.bash" "$datadir/bash-completion/completions/agent"
+            sudo ln -sfn "@BUILD_ROOT@/netprobe" "$bindir/netprobe"
+            sudo ln -sfn "@BUILD_ROOT@/netprobe.1" "$mandir/man1/netprobe.1"
+            sudo ln -sfn "@SOURCE_ROOT@/netprobe.bash" "$datadir/bash-completion/completions/netprobe"
 
             printf "Symlinks installed under %s\n" "$prefix"
         '''.format(
@@ -327,9 +341,9 @@ run_target(
             mandir="@4@"
 
             for p in \
-                "$bindir/agent" \
-                "$mandir/man1/agent.1" \
-                "$datadir/bash-completion/completions/agent"
+                "$bindir/netprobe" \
+                "$mandir/man1/netprobe.1" \
+                "$datadir/bash-completion/completions/netprobe"
             do
                 if [ -L "$p" ]; then
                     sudo rm -f "$p"
